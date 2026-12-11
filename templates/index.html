@@ -35,31 +35,86 @@
                     <span class="section-kicker">Directory</span>
                     <h2>My Contacts</h2>
                 </div>
-                <div class="contact-count">0 contacts</div>
+                <div class="contact-count">
+                    {{ contacts|length }} contact{% if contacts|length != 1 %}s{% endif %}
+                </div>
             </div>
             <label class="search-box" for="contact-search">
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input id="contact-search" type="search" placeholder="Search by name or email">
                 <kbd>/</kbd>
             </label>
-            <div class="empty-state">
-                <div class="empty-icon"><i class="fa-solid fa-user-group"></i></div>
-                <h3>No contacts yet</h3>
-                <p>Add your first contact and start building your circle.</p>
-                <a href="{{ url_for('add_contact') }}" class="text-button">
-                    Add a contact <i class="fa-solid fa-arrow-right"></i>
-                </a>
-            </div>
+            {% if contacts %}
+                <div class="contact-list">
+                    
+                    {% for contact in contacts %}
+                        <article class="contact-item">
+                            <div class="contact-avatar" aria-hidden="true">
+                                {{ contact.name[:2]|upper }}
+                            </div>
+
+                            <div class="contact-details">
+                                <strong>{{ contact.name }}</strong>
+
+                                {% if contact.phone %}
+                                    <span>{{ contact.phone }}</span>
+                                {% endif %}
+
+                                {% if contact.email %}
+                                    <span>{{ contact.email }}</span>
+                                {% endif %}
+
+                                {% if not contact.phone and not contact.email %}
+                                    <span>No contact details</span>
+                                {% endif %}
+
+                                <div class="contact-actions">
+                                    <a href="{{ url_for('edit_contact', contact_id=contact.contact_id) }}"
+                                       class="edit-button">
+                                        <i class="fa-solid fa-pen"></i> Edit
+                                    </a>
+
+                                   
+<form method="POST"
+      action="{{ url_for('delete_contact', contact_id=contact.contact_id) }}"
+      onsubmit="return confirm('Are you sure you want to delete this contact?');"
+      style="display: inline;">
+
+    <button type="submit" class="delete-button">
+        <i class="fa-solid fa-trash"></i> Delete
+    </button>
+
+</form>
+
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fa-solid fa-user-group"></i></div>
+                    <h3>No contacts yet</h3>
+                    <p>Add your first contact and start building your circle.</p>
+                    <a href="{{ url_for('add_contact') }}" class="text-button">
+                        Add a contact <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            {% endif %}
         </article>
 
         <aside class="summary-column">
             <article class="summary-card">
                 <span class="summary-icon purple"><i class="fa-solid fa-users"></i></span>
-                <div><strong>0</strong><p>Total contacts</p></div>
+                <div><strong>{{ contacts|length }}</strong><p>Total contacts</p></div>
             </article>
             <article class="summary-card">
                 <span class="summary-icon coral"><i class="fa-solid fa-clock"></i></span>
-                <div><strong>Today</strong><p>Latest addition</p></div>
+                <div>
+                    <strong>{{ contacts[0].name if contacts else "—" }}</strong>
+                    <p>Latest addition</p>
+                </div>
             </article>
         </aside>
     </section>

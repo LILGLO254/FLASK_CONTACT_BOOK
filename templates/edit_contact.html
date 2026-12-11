@@ -1,0 +1,35 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Contact | Contactly{% endblock %}
+
+{% block content %}
+
+<div class="add-contact-container">
+
+    <h1>Edit Contact</h1>
+    <p>Update the details of your contact.</p>
+
+    <form method="POST">
+
+        <label>Name</label>
+        <input type="text" name="name"
+               value="{{ contact.name }}" required>
+
+        <label>Phone</label>
+        <input type="text" name="phone"
+               value="{{ contact.phone or '' }}">
+
+        <label>Email</label>
+        <input type="email" name="email"
+               value="{{ contact.email or '' }}">
+
+        <button type="submit" class="primary-button">
+            Save Changes
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

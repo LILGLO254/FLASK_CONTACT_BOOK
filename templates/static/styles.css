@@ -381,6 +381,50 @@ input {
     text-align: center;
 }
 
+.contact-list {
+    margin-top: 12px;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.contact-item:last-child {
+    border-bottom: 0;
+}
+
+.contact-avatar {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #5c48a1;
+    background: var(--purple-soft);
+    font-weight: 800;
+}
+
+.contact-details {
+    min-width: 0;
+}
+
+.contact-details strong,
+.contact-details span {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.contact-details span {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
 .empty-icon {
     width: 52px;
     height: 52px;
@@ -454,9 +498,14 @@ input {
     margin: 0;
 }
 
+.summary-card > div {
+    min-width: 0;
+}
+
 .summary-card strong {
     font-family: "Manrope", sans-serif;
     font-size: 20px;
+    overflow-wrap: anywhere;
 }
 
 .summary-card p {
@@ -829,3 +878,37 @@ main.page-shell:has(> form input[name="firstName"]) > form > button:hover {
 .add-contact-container a:hover {
     color: var(--purple);
 }
+
+.contact-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.edit-button,
+.delete-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.edit-button {
+    color: #5c48a1;
+    background: var(--purple-soft);
+}
+
+.delete-button {
+    color: #c0392b;
+    background: #fdecea;
+}
+
+.edit-button:hover,
+.delete-button:hover {
+    opacity: 0.8;
+}
+

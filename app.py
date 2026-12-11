@@ -14,7 +14,23 @@ app.config["SECRET_KEY"] = "contact book secret key"
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    conn = create_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute(
+        "SELECT * FROM contacts WHERE user_id = %s ORDER BY contact_id DESC",
+        (session['user_id'],)
+    )
+
+    contacts = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return render_template('index.html', contacts=contacts)
 
 
 @app.route("/add_contact", methods=["GET", "POST"])
@@ -74,6 +90,126 @@ def add_contact():
             flash("Database connection failed!", category="error")
 
     return render_template("add_contact.html")
+
+@app.route("/edit_contact/<int:contact_id>", methods=["GET", "POST"])
+def edit_contact(contact_id):
+
+    if 'user_id' not in session:
+        flash("Please log in first.", category="error")
+        return redirect(url_for("login"))
+
+    db = create_connection()
+
+    if db:
+        cursor = None
+
+        try:
+            cursor = db.cursor(dictionary=True)
+
+            # Retrieve the contact
+            query = """
+                SELECT * FROM contacts
+                WHERE contact_id = %s AND user_id = %s
+            """
+
+            cursor.execute(query, (contact_id, session['user_id']))
+            contact = cursor.fetchone()
+
+            if not contact:
+                flash("Contact not found.", category="error")
+                return redirect(url_for("home"))
+
+            if request.method == "POST":
+
+                name = request.form.get("name", "").strip()
+                phone = request.form.get("phone", "").strip()
+                email = request.form.get("email", "").strip()
+
+                if not name:
+                    flash("Contact name is required.", category="error")
+                    return redirect(url_for("edit_contact", contact_id=contact_id))
+
+                # Update the contact
+                update_query = """
+                    UPDATE contacts
+                    SET name = %s, phone = %s, email = %s
+                    WHERE contact_id = %s AND user_id = %s
+                """
+
+                values = (
+                    name,
+                    phone or None,
+                    email or None,
+                    contact_id,
+                    session['user_id']
+                )
+
+                cursor.execute(update_query, values)
+                db.commit()
+
+                flash("Contact updated successfully!", category="success")
+                return redirect(url_for("home"))
+
+            return render_template("edit_contact.html", contact=contact)
+
+        except Exception as error:
+            db.rollback()
+            print("Edit contact error:", error)
+            flash("Failed to edit contact.", category="error")
+            return redirect(url_for("home"))
+
+        finally:
+            if cursor:
+                cursor.close()
+            db.close()
+
+    flash("Database connection failed!", category="error")
+    return redirect(url_for("home"))
+
+@app.route("/delete_contact/<int:contact_id>", methods=["POST"])
+def delete_contact(contact_id):
+
+    if 'user_id' not in session:
+        flash("Please log in first.", category="error")
+        return redirect(url_for("login"))
+
+    db = create_connection()
+
+    if db:
+        cursor = None
+
+        try:
+            cursor = db.cursor()
+
+            query = """
+                DELETE FROM contacts
+                WHERE contact_id = %s AND user_id = %s
+            """
+
+            cursor.execute(query, (contact_id, session['user_id']))
+            db.commit()
+
+            if cursor.rowcount > 0:
+                flash("Contact deleted successfully!", category="success")
+            else:
+                flash("Contact not found.", category="error")
+
+        except Exception as error:
+            db.rollback()
+            print("Delete contact error:", error)
+            flash("Failed to delete contact.", category="error")
+
+        finally:
+            if cursor:
+                cursor.close()
+            db.close()
+
+    else:
+        flash("Database connection failed!", category="error")
+
+    return redirect(url_for("home"))
+
+
 
 
 
